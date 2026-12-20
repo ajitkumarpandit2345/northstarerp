@@ -3,7 +3,7 @@ import { ErpModule, Transaction } from '../models/erp.models';
 export const ERP_MODULES: ErpModule[] = [
   { id: 'dashboard', label: 'Dashboard', icon: '▦', description: 'Company-wide performance overview', status: 'Prototype' },
   { id: 'crm', label: 'CRM', icon: '♧', description: 'Leads, accounts, contacts and customer relationships', status: 'Prototype' },
-  { id: 'sales', label: 'Sales', icon: '↗', description: 'Quotations, sales orders, invoicing and collections', status: 'Planned' },
+  { id: 'sales', label: 'Sales', icon: '↗', description: 'Quotations, sales orders, invoicing and collections', status: 'Prototype' },
   { id: 'purchase', label: 'Purchase', icon: '⇩', description: 'Suppliers, requisitions, purchase orders and receipts', status: 'Planned' },
   { id: 'inventory', label: 'Inventory', icon: '▤', description: 'Product catalogue, stock ledger and replenishment', status: 'Planned' },
   { id: 'warehouse', label: 'Warehouse', icon: '▥', description: 'Locations, bins, picking, packing and transfers', status: 'Planned' },

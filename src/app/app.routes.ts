@@ -9,6 +9,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/crm/crm-page.component').then(m => m.CrmPageComponent),
     title: 'CRM | Northstar ERP'
   },
+  {
+    path: 'sales',
+    loadComponent: () => import('./pages/sales/sales-page.component').then(m => m.SalesPageComponent),
+    title: 'Sales | Northstar ERP'
+  },
   { path: ':module', component: ModulePageComponent },
   { path: '**', redirectTo: '' }
 ];

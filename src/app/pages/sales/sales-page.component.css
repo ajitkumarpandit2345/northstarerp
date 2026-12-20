@@ -1,0 +1,111 @@
+.filter-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sales-banner {
+  background: #edf4ff;
+  border: 1px solid #cfe0ff;
+  color: #244f96;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.sales-banner button {
+  border: 0;
+  background: transparent;
+  color: #244f96;
+  font-weight: 700;
+}
+
+.workspace-head {
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sales-segmented {
+  display: inline-flex;
+  background: #f3f6fa;
+  border: 1px solid #e6ebf2;
+  border-radius: 7px;
+  padding: 3px;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+
+.sales-seg-btn {
+  border: 0;
+  background: transparent;
+  color: #627187;
+  border-radius: 5px;
+  padding: 5px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: 0.15s;
+}
+
+.sales-seg-btn:hover {
+  color: var(--ink);
+}
+
+.sales-seg-btn.active {
+  background: #fff;
+  color: #286bd1;
+  box-shadow: 0 1px 3px #17264012;
+}
+
+.seg-count {
+  font-size: 9px;
+  color: #8896aa;
+  font-weight: 700;
+}
+
+.sales-seg-btn.active .seg-count {
+  color: #286bd1;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-xs {
+  padding: 6px 10px;
+  font-size: 9px;
+  border-radius: 6px;
+}
+
+.receipt-subhead {
+  margin: 14px 0 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #8b98aa;
+  text-transform: uppercase;
+}
+
+.quote-preview {
+  background: #f7f9fc;
+  border: 1px solid #e8edf4;
+  border-radius: 7px;
+  padding: 9px 11px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: #53647a;
+}
+
+.quote-preview strong {
+  color: var(--ink);
+}
