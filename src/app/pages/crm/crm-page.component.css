@@ -1,0 +1,277 @@
+.filter-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.crm-banner {
+  background: #edf4ff;
+  border: 1px solid #cfe0ff;
+  color: #244f96;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.crm-banner button {
+  border: 0;
+  background: transparent;
+  color: #244f96;
+  font-weight: 700;
+}
+
+.workspace-head {
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.workspace-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.crm-segmented {
+  display: inline-flex;
+  background: #f3f6fa;
+  border: 1px solid #e6ebf2;
+  border-radius: 7px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.crm-seg-btn {
+  border: 0;
+  background: transparent;
+  color: #627187;
+  border-radius: 5px;
+  padding: 5px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: 0.15s;
+}
+
+.crm-seg-btn:hover {
+  color: var(--ink);
+}
+
+.crm-seg-btn.active {
+  background: #fff;
+  color: #286bd1;
+  box-shadow: 0 1px 3px #17264012;
+}
+
+.seg-count {
+  font-size: 9px;
+  color: #8896aa;
+  font-weight: 700;
+}
+
+.crm-seg-btn.active .seg-count {
+  color: #286bd1;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-xs {
+  padding: 6px 10px;
+  font-size: 9px;
+  border-radius: 6px;
+}
+
+.status-new {
+  background: #edf3ff;
+  color: #3979e8;
+}
+
+.status-contacted {
+  background: #fff5e5;
+  color: #c8892e;
+}
+
+.status-qualified {
+  background: #f1edff;
+  color: #7755d6;
+}
+
+.status-converted {
+  background: #e9f8f1;
+  color: #15966e;
+}
+
+.status-disqualified {
+  background: #fff0ed;
+  color: #d56d5b;
+}
+
+.clickable-row {
+  cursor: pointer;
+}
+
+.clickable-row:hover td {
+  background: #f9fbfe;
+}
+
+/* Optional compact Kanban board inside Deals tab */
+.pipeline-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(150px, 1fr));
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0 8px;
+}
+
+.stage-col {
+  background: #f8fafd;
+  border: 1px solid #edf0f5;
+  border-radius: 8px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 220px;
+}
+
+.stage-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e9edf3;
+}
+
+.stage-head h3 {
+  margin: 0;
+  font: 700 10px var(--heading);
+  color: var(--ink);
+}
+
+.stage-total {
+  font-size: 9px;
+  font-weight: 700;
+  color: #286bd1;
+}
+
+.deal-card {
+  background: #fff;
+  border: 1px solid #e8edf4;
+  border-radius: 7px;
+  padding: 9px;
+  display: grid;
+  gap: 4px;
+}
+
+.deal-card strong {
+  font-size: 10px;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.deal-account {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.deal-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  color: var(--ink);
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.deal-stage-select {
+  width: 100%;
+  border: 1px solid #e5eaf1;
+  border-radius: 5px;
+  padding: 4px 6px;
+  font-size: 9px;
+  color: #526176;
+  background: #f9fbfe;
+  margin-top: 2px;
+}
+
+.empty-stage {
+  font-size: 9px;
+  color: #9ba7b6;
+  text-align: center;
+  padding: 14px 6px;
+  border: 1px dashed #e2e8f0;
+  border-radius: 6px;
+}
+
+.activity-subhead {
+  margin: 14px 0 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #8b98aa;
+  text-transform: uppercase;
+}
+
+/* Account detail modal */
+.modal-card-wide {
+  width: min(640px, 100%);
+  max-height: 86vh;
+  overflow-y: auto;
+}
+
+.detail-section {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.detail-section-first {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.detail-section h4 {
+  margin: 0 0 8px;
+  font: 700 11px var(--heading);
+  color: var(--ink);
+}
+
+.mini-list {
+  display: grid;
+  gap: 7px;
+}
+
+.mini-item {
+  border: 1px solid #edf0f5;
+  border-radius: 7px;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 10px;
+}
+
+.mini-item small {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  margin-top: 2px;
+}
+
+.modal-footer-gap {
+  margin-top: 14px;
+}
