@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { AdminProfileModalComponent } from './components/admin-profile-modal/admin-profile-modal.component';
+import { ChatAiWidgetComponent } from './components/chat-ai-widget/chat-ai-widget.component';
 import { HelpCenterModalComponent } from './components/help-center-modal/help-center-modal.component';
 import { ERP_MODULES } from './data/mock-data';
 import { CrmDataService } from './services/crm-data.service';
@@ -24,7 +25,7 @@ interface SearchResult {
 @Component({
   selector: 'erp-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe, FormsModule, HelpCenterModalComponent, AdminProfileModalComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe, FormsModule, HelpCenterModalComponent, AdminProfileModalComponent, ChatAiWidgetComponent],
   template: `
     <div class="app-shell" [class.sidebar-collapsed]="collapsed()">
       <aside class="sidebar">
@@ -188,6 +189,8 @@ interface SearchResult {
     @if (adminOpen()) {
       <erp-admin-profile-modal (closed)="adminOpen.set(false)" />
     }
+
+    <erp-chat-ai-widget />
   `
 })
 export class AppComponent {
