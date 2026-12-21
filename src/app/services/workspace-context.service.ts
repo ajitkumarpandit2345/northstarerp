@@ -28,6 +28,20 @@ export class WorkspaceContextService {
   );
 
   readonly reportingDate = signal<Date>(new Date());
+  private readonly nowTick = signal<Date>(new Date());
+
+  constructor() {
+    setInterval(() => this.nowTick.set(new Date()), 60_000);
+  }
+
+  readonly greeting = computed(() => {
+    const hour = this.nowTick().getHours();
+    if (hour >= 5 && hour < 12) return 'Good morning';
+    if (hour === 12) return 'Good noon';
+    if (hour >= 13 && hour < 17) return 'Good afternoon';
+    if (hour >= 17 && hour < 21) return 'Good evening';
+    return 'Good night';
+  });
   readonly brands = computed(() => this.state().brands);
   readonly activeBrand = computed(
     () => this.brands().find(b => b.id === this.state().activeBrandId) ?? this.brands()[0]

@@ -14,9 +14,10 @@ import { Transaction } from '../../models/erp.models';
   template: `
     <div class="page-heading">
       <div><div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> BUSINESS OVERVIEW</div>
-        <h1>Good morning, Ajit <span class="wave">✳</span></h1>
+        <h1>{{ ctx.greeting() }}, Ajit <span class="wave">✳</span></h1>
         <p>Here’s what’s happening across your business today.</p></div>
       <div class="heading-actions">
+        <erp-export-menu label="Export report" (selected)="exportAs($event)" />
         <div class="hero-3d-badge" aria-hidden="true">
           <svg class="hero-3d-svg" viewBox="0 0 64 64" fill="none">
             <defs>
@@ -31,7 +32,7 @@ import { Transaction } from '../../models/erp.models';
           </svg>
           <div class="hero-3d-copy"><strong>15 Modules Live</strong><span>3D Connected Suite</span></div>
         </div>
-        <erp-export-menu label="Export report" (selected)="exportAs($event)" /><button class="button button-primary" (click)="openCreate()">＋ <span>New transaction</span></button>
+        <button class="button button-primary" (click)="openCreate()">＋ <span>New transaction</span></button>
       </div>
     </div>
 

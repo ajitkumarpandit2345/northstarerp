@@ -76,3 +76,20 @@
 
 ## 12. Clickable `Sysodeama Inc` Link (`https://sysodeama.com/`)
 - Make `Sysodeama Inc` in the app footer (`src/app/app.component.ts`) and Help Centre header (`src/app/components/help-center-modal/help-center-modal.component.ts`) a clickable `<a href="https://sysodeama.com/" target="_blank" rel="noopener noreferrer">` link.
+
+---
+
+## 13. Dynamic Time-of-Day Greeting
+- Add a live `greeting` signal in `WorkspaceContextService` (updated every 60s from local time):
+  - `05:00–11:59`: `Good morning`
+  - `12:00–12:59`: `Good noon`
+  - `13:00–16:59`: `Good afternoon`
+  - `17:00–20:59`: `Good evening`
+  - `21:00–04:59`: `Good night`
+- Replace static `Good morning, Ajit` in `DashboardComponent` with `{{ ctx.greeting() }}, Ajit`.
+
+## 14. Full 3D Widget Design System (`src/styles.css`)
+- **3D Tactile Cards & Panels**: Layered 3D shadows, beveled bottom edges, inner specular highlights, and `perspective(1000px)` hover tilt across all 15 modules.
+- **3D Extruded Buttons**: Tactile 3D bottom lip on `.button-primary` and `.button-secondary` with `:active` press-down physics.
+- **3D Donut, Sparklines & Pills**: Recessed 3D `.donut-hole`, raised 3D `.donut` ring, gradient `.sparkline` bars, and beveled `.status` pills.
+- **3D Sidebar & Modals**: Elevated `.nav-item.active`, `.help-card`, `.workspace-switch`, and `.modal-card` depth shadows.

@@ -142,3 +142,9 @@
    - Global search (`Ctrl/⌘ + K`) filters modules & records and navigates on click/Enter.
    - Notification panel tracks unread items, marks read on click, and navigates to the relevant module.
    - Brand switcher changes active brand initials, name, and location across the sidebar.
+
+---
+
+## 7.1 UI Layout Refinements
+- **Dashboard Action Order (`dashboard.component.ts`)**: Place the `15 Modules Live` 3D badge after `<erp-export-menu label="Export report" />`.
+- **Sidebar Horizontal Scrollbar (`styles.css`)**: Set `overflow-x: hidden` on `.nav-list` and remove horizontal `translateX` shift on `.nav-item.active` so no horizontal scrollbar appears in the left menu pane.
