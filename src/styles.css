@@ -55,3 +55,54 @@
 .help-guide-head span,.help-guide-head kbd{font-size:9px;background:#f3f6fa;color:#526176;padding:2px 6px;border-radius:5px;border:1px solid #e5e9ef}
 .help-guide-item p{margin:0;font-size:10px;color:#68778c;line-height:1.5}
 .collapsed-help-btn{border:0;background:transparent;padding:0;color:inherit;display:grid;place-items:center;width:100%}
+
+/* Admin Profile Modal + 3D Depth, Glossy Badges & Smooth Animations */
+.profile-row{cursor:pointer;border-radius:8px;transition:background .18s ease}
+.profile-row:hover{background:#ffffff0f;padding-left:6px;padding-right:6px}
+.admin-head{display:flex;align-items:center;gap:12px}
+.admin-avatar-lg{width:44px;height:44px;border-radius:12px;background:linear-gradient(145deg,#73a5ff,#286bd1);color:#fff;display:grid;place-items:center;font:800 15px var(--heading);box-shadow:0 8px 18px #286bd133}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.admin-info-card{background:#f7f9fc;border:1px solid #e7ecf3;border-radius:8px;padding:10px 12px}
+.admin-info-card small{display:block;font-size:9px;color:var(--muted);margin-bottom:3px}
+.admin-info-card strong{font-size:11px;color:var(--ink)}
+
+/* 3D Perspective Cards & Glossy Surfaces */
+.metric-card,.panel{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s cubic-bezier(.2,.8,.2,1),border-color .22s ease;transform-style:preserve-3d}
+.metric-card:hover{transform:perspective(900px) translateY(-4px) rotateX(1.5deg);box-shadow:0 14px 28px #101b3112,0 4px 10px #286bd10e;border-color:#d5e0ef}
+.panel:hover{box-shadow:0 12px 26px #101b310c;border-color:#dce4f0}
+.brand-mark,.metric-icon{box-shadow:inset 0 1px 1px #ffffff70,0 6px 14px #101b3118;transition:transform .25s ease}
+.metric-card:hover .metric-icon{transform:translateZ(12px) scale(1.08)}
+.modal-backdrop{backdrop-filter:blur(6px)}
+.floating-panel,.export-menu,.search-results-panel{backdrop-filter:blur(10px);background:#fffffff2;animation:popIn .18s cubic-bezier(.2,.8,.2,1)}
+.modal-card{animation:modalPop .22s cubic-bezier(.2,.8,.2,1)}
+.button{transition:transform .16s ease,box-shadow .18s ease,background .18s ease}
+.button:hover{transform:translateY(-1px)}
+.button:active{transform:translateY(0)}
+
+/* Staggered Entrances & Animated SVG/Sparklines */
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes modalPop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes floatCube{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes drawLine{from{stroke-dashoffset:1200}to{stroke-dashoffset:0}}
+
+.metrics-grid .metric-card{animation:fadeSlideUp .38s ease both}
+.metrics-grid .metric-card:nth-child(2){animation-delay:.05s}
+.metrics-grid .metric-card:nth-child(3){animation-delay:.10s}
+.metrics-grid .metric-card:nth-child(4){animation-delay:.15s}
+.dashboard-grid,.lower-grid{animation:fadeSlideUp .45s ease both;animation-delay:.12s}
+.chart-area svg path[stroke="#3979e8"]{stroke-dasharray:1200;animation:drawLine 1.1s ease-out both}
+
+/* 3D Isometric Dashboard Visual */
+.hero-3d-badge{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#ffffff,#f2f6fd);border:1px solid #dfe8f5;border-radius:12px;padding:7px 12px;box-shadow:0 8px 20px #286bd114;margin-left:auto}
+.hero-3d-svg{width:42px;height:42px;animation:floatCube 3.6s ease-in-out infinite;filter:drop-shadow(0 6px 10px #286bd133)}
+.hero-3d-copy{display:grid;line-height:1.25}
+.hero-3d-copy strong{font-size:10px;color:var(--ink)}
+.hero-3d-copy span{font-size:8px;color:var(--muted)}
+
+@media(prefers-reduced-motion:reduce){
+  .metric-card,.panel,.modal-card,.floating-panel,.export-menu,.search-results-panel,.hero-3d-svg,.chart-area svg path{animation:none!important;transition:none!important;transform:none!important}
+}
+
+.company-link{color:#286bd1;font-weight:600;text-decoration:none}
+.company-link:hover{text-decoration:underline}

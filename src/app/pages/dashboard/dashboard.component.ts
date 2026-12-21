@@ -16,7 +16,23 @@ import { Transaction } from '../../models/erp.models';
       <div><div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> BUSINESS OVERVIEW</div>
         <h1>Good morning, Ajit <span class="wave">✳</span></h1>
         <p>Here’s what’s happening across your business today.</p></div>
-      <div class="heading-actions"><erp-export-menu label="Export report" (selected)="exportAs($event)" /><button class="button button-primary" (click)="openCreate()">＋ <span>New transaction</span></button></div>
+      <div class="heading-actions">
+        <div class="hero-3d-badge" aria-hidden="true">
+          <svg class="hero-3d-svg" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="isoTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8ab7ff"/><stop offset="100%" stop-color="#3979e8"/></linearGradient>
+              <linearGradient id="isoLeft" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#286bd1"/><stop offset="100%" stop-color="#172640"/></linearGradient>
+              <linearGradient id="isoRight" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5a95f5"/><stop offset="100%" stop-color="#20aa83"/></linearGradient>
+            </defs>
+            <polygon points="32,6 56,19 32,32 8,19" fill="url(#isoTop)"/>
+            <polygon points="8,19 32,32 32,57 8,44" fill="url(#isoLeft)"/>
+            <polygon points="56,19 32,32 32,57 56,44" fill="url(#isoRight)"/>
+            <polyline points="20,26 32,19 44,26" stroke="#ffffff" stroke-width="2" stroke-opacity="0.7" fill="none"/>
+          </svg>
+          <div class="hero-3d-copy"><strong>15 Modules Live</strong><span>3D Connected Suite</span></div>
+        </div>
+        <erp-export-menu label="Export report" (selected)="exportAs($event)" /><button class="button button-primary" (click)="openCreate()">＋ <span>New transaction</span></button>
+      </div>
     </div>
 
     <div class="filter-row"><div class="period-select"><span>◷</span><select aria-label="Reporting period" [(ngModel)]="period"><option>This month</option><option>This quarter</option><option>This year</option></select></div><span class="updated-label"><i class="status-dot"></i> Updated just now</span></div>

@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { AdminProfileModalComponent } from './components/admin-profile-modal/admin-profile-modal.component';
 import { HelpCenterModalComponent } from './components/help-center-modal/help-center-modal.component';
 import { ERP_MODULES } from './data/mock-data';
 import { CrmDataService } from './services/crm-data.service';
@@ -23,7 +24,7 @@ interface SearchResult {
 @Component({
   selector: 'erp-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe, FormsModule, HelpCenterModalComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, DatePipe, FormsModule, HelpCenterModalComponent, AdminProfileModalComponent],
   template: `
     <div class="app-shell" [class.sidebar-collapsed]="collapsed()">
       <aside class="sidebar">
@@ -84,7 +85,7 @@ interface SearchResult {
               </button>
             }
           </div>
-          <div class="profile-row">
+          <div class="profile-row" (click)="adminOpen.set(true); $event.stopPropagation()" role="button" tabindex="0" aria-label="Administrator profile">
             <div class="profile-avatar">AP</div>
             @if (!collapsed()) { <div class="profile-copy"><strong>Ajit Pandit</strong><span>Administrator</span></div><span class="more">•••</span> }
           </div>
@@ -174,7 +175,7 @@ interface SearchResult {
         </section>
 
         <footer class="app-footer">
-          <span>© {{ ctx.currentYear() }} Sysodeama Inc · Northstar ERP</span>
+          <span>© {{ ctx.currentYear() }} <a class="company-link" href="https://sysodeama.com/" target="_blank" rel="noopener noreferrer">Sysodeama Inc</a> · Northstar ERP</span>
           <span><i class="status-dot"></i> {{ ctx.activeBrand().name }} <span class="footer-sep">·</span> Prototype environment</span>
         </footer>
       </main>
@@ -182,6 +183,10 @@ interface SearchResult {
 
     @if (helpOpen()) {
       <erp-help-center-modal (closed)="helpOpen.set(false)" />
+    }
+
+    @if (adminOpen()) {
+      <erp-admin-profile-modal (closed)="adminOpen.set(false)" />
     }
   `
 })
@@ -202,6 +207,7 @@ export class AppComponent {
   readonly showDate = signal(false);
   readonly showBrands = signal(false);
   readonly helpOpen = signal(false);
+  readonly adminOpen = signal(false);
   readonly searchTerm = signal('');
   readonly searchOpen = signal(false);
   readonly noticeFilter = signal<'all' | 'unread'>('all');
@@ -274,6 +280,7 @@ export class AppComponent {
       this.showDate.set(false);
       this.showBrands.set(false);
       this.helpOpen.set(false);
+      this.adminOpen.set(false);
     }
   }
 

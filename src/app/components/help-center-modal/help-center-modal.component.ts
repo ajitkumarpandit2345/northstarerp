@@ -47,7 +47,7 @@ const HELP_GUIDES = [
         <div class="modal-heading">
           <div>
             <h2>Northstar Help Centre</h2>
-            <p>Quick guides, keyboard shortcuts and support requests · Sysodeama Inc</p>
+            <p>Quick guides, keyboard shortcuts and support requests · <a class="company-link" href="https://sysodeama.com/" target="_blank" rel="noopener noreferrer">Sysodeama Inc</a></p>
           </div>
           <button class="icon-button" (click)="closed.emit()" aria-label="Close">×</button>
         </div>
