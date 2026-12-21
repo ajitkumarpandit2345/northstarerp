@@ -4,18 +4,18 @@ export const ERP_MODULES: ErpModule[] = [
   { id: 'dashboard', label: 'Dashboard', icon: '▦', description: 'Company-wide performance overview', status: 'Prototype' },
   { id: 'crm', label: 'CRM', icon: '♧', description: 'Leads, accounts, contacts and customer relationships', status: 'Prototype' },
   { id: 'sales', label: 'Sales', icon: '↗', description: 'Quotations, sales orders, invoicing and collections', status: 'Prototype' },
-  { id: 'purchase', label: 'Purchase', icon: '⇩', description: 'Suppliers, requisitions, purchase orders and receipts', status: 'Planned' },
-  { id: 'inventory', label: 'Inventory', icon: '▤', description: 'Product catalogue, stock ledger and replenishment', status: 'Planned' },
-  { id: 'warehouse', label: 'Warehouse', icon: '▥', description: 'Locations, bins, picking, packing and transfers', status: 'Planned' },
-  { id: 'finance-gst', label: 'Finance & GST', icon: '₹', description: 'Accounts, journals, receivables, payables and tax', status: 'Planned' },
-  { id: 'hr-payroll', label: 'HR & Payroll', icon: '♙', description: 'Employees, attendance, leave and payroll', status: 'Planned' },
-  { id: 'manufacturing', label: 'Manufacturing', icon: '⚙', description: 'BOM, production planning and quality checks', status: 'Planned' },
-  { id: 'logistics', label: 'Logistics', icon: '⇢', description: 'Dispatches, shipments, routes and delivery status', status: 'Planned' },
-  { id: 'projects', label: 'Projects', icon: '▧', description: 'Projects, tasks, budgets and resource allocation', status: 'Planned' },
-  { id: 'analytics', label: 'Analytics', icon: '◫', description: 'Management reports, trends and business intelligence', status: 'Planned' },
-  { id: 'ai-automation', label: 'AI Automation', icon: '✧', description: 'Assisted insights, forecasting and workflow suggestions', status: 'Planned' },
-  { id: 'users', label: 'Users & Roles', icon: '♙', description: 'Users, role assignments and access policies', status: 'Planned' },
-  { id: 'settings', label: 'Settings', icon: '⚙', description: 'Company profile, preferences and configuration', status: 'Planned' }
+  { id: 'purchase', label: 'Purchase', icon: '⇩', description: 'Suppliers, requisitions, purchase orders and receipts', status: 'Prototype' },
+  { id: 'inventory', label: 'Inventory', icon: '▤', description: 'Product catalogue, stock ledger and replenishment', status: 'Prototype' },
+  { id: 'warehouse', label: 'Warehouse', icon: '▥', description: 'Locations, bins, picking, packing and transfers', status: 'Prototype' },
+  { id: 'finance-gst', label: 'Finance & GST', icon: '₹', description: 'Accounts, journals, receivables, payables and tax', status: 'Prototype' },
+  { id: 'hr-payroll', label: 'HR & Payroll', icon: '♙', description: 'Employees, attendance, leave and payroll', status: 'Prototype' },
+  { id: 'manufacturing', label: 'Manufacturing', icon: '⚙', description: 'BOM, production planning and quality checks', status: 'Prototype' },
+  { id: 'logistics', label: 'Logistics', icon: '⇢', description: 'Dispatches, shipments, routes and delivery status', status: 'Prototype' },
+  { id: 'projects', label: 'Projects', icon: '▧', description: 'Projects, tasks, budgets and resource allocation', status: 'Prototype' },
+  { id: 'analytics', label: 'Analytics', icon: '◫', description: 'Management reports, trends and business intelligence', status: 'Prototype' },
+  { id: 'ai-automation', label: 'AI Automation', icon: '✧', description: 'Assisted insights, forecasting and workflow suggestions', status: 'Prototype' },
+  { id: 'users', label: 'Users & Roles', icon: '♙', description: 'Users, role assignments and access policies', status: 'Prototype' },
+  { id: 'settings', label: 'Settings', icon: '⚙', description: 'Company profile, preferences and configuration', status: 'Prototype' }
 ];
 
 export const INITIAL_TRANSACTIONS: Transaction[] = [
