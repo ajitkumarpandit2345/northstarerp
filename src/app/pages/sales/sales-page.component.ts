@@ -1,6 +1,9 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ExportMenuComponent } from '../../components/export-menu/export-menu.component';
+import { ExportFormat, exportDataset } from '../../services/erp-export.utils';
+import { WorkspaceContextService } from '../../services/workspace-context.service';
 import {
   InvoiceStatus,
   PaymentMode,
@@ -18,17 +21,17 @@ type ActiveModal = 'quotation' | 'order' | 'payment' | null;
 @Component({
   selector: 'erp-sales-page',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, FormsModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, ExportMenuComponent],
   styleUrl: './sales-page.component.css',
   template: `
     <div class="page-heading">
       <div>
-        <div class="eyebrow">SUNDAY, 20 DECEMBER 2026 <span class="eyebrow-line"></span> SALES &amp; COLLECTIONS</div>
+        <div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> SALES &amp; COLLECTIONS</div>
         <h1>Sales &amp; Orders</h1>
         <p>Manage quotations, sales orders, GST invoicing and customer collections.</p>
       </div>
       <div class="heading-actions">
-        <button class="button button-secondary" (click)="exportCsv()">↧ <span>Export sales</span></button>
+        <erp-export-menu label="Export sales" (selected)="exportAs($event)" />
         <button class="button button-primary" (click)="openModal('quotation')">＋ <span>New quotation</span></button>
       </div>
     </div>
@@ -579,6 +582,7 @@ type ActiveModal = 'quotation' | 'order' | 'payment' | null;
 })
 export class SalesPageComponent {
   readonly sales = inject(SalesDataService);
+  readonly ctx = inject(WorkspaceContextService);
 
   readonly orderStatuses: SalesOrderStatus[] = ['Confirmed', 'Packing', 'Dispatched', 'Delivered', 'Cancelled'];
   readonly quotationStatuses: QuotationStatus[] = ['Draft', 'Sent', 'Accepted', 'Converted', 'Expired'];
@@ -786,10 +790,14 @@ export class SalesPageComponent {
     this.feedback.set('Sales demo data restored to defaults.');
   }
 
-  exportCsv(): void {
-    const rows = [
-      ['Order Number', 'Customer', 'Date', 'Delivery Date', 'Items', 'Amount', 'Status'],
-      ...this.sales.orders().map(o => [
+  exportAs(format: ExportFormat): void {
+    exportDataset(format, {
+      filenameBase: 'northstar-erp-sales-orders',
+      title: 'Sales & Orders Report',
+      brandName: this.ctx.activeBrand().name,
+      reportingDate: this.ctx.reportingIso(),
+      headers: ['Order Number', 'Customer', 'Date', 'Delivery Date', 'Items', 'Amount', 'Status'],
+      rows: this.sales.orders().map(o => [
         o.orderNumber,
         o.customer,
         o.date,
@@ -798,14 +806,6 @@ export class SalesPageComponent {
         String(o.amount),
         o.status
       ])
-    ];
-    const csv = rows.map(row => row.map(v => `"${v.replaceAll('"', '""')}"`).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'northstar-erp-sales-orders.csv';
-    link.click();
-    URL.revokeObjectURL(url);
+    });
   }
 }

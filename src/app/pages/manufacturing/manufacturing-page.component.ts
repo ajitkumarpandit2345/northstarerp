@@ -1,7 +1,9 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { downloadCsv } from '../../services/erp-storage.utils';
+import { ExportMenuComponent } from '../../components/export-menu/export-menu.component';
+import { ExportFormat, exportDataset } from '../../services/erp-export.utils';
+import { WorkspaceContextService } from '../../services/workspace-context.service';
 import { ManufacturingDataService } from '../../services/manufacturing-data.service';
 
 type MfgTab = 'orders' | 'boms' | 'qc';
@@ -9,11 +11,11 @@ type MfgTab = 'orders' | 'boms' | 'qc';
 @Component({
   selector: 'erp-manufacturing-page',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, FormsModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, ExportMenuComponent],
   template: `
     <div class="page-heading">
-      <div><div class="eyebrow">SUNDAY, 20 DECEMBER 2026 <span class="eyebrow-line"></span> PRODUCTION &amp; QC</div><h1>Manufacturing</h1><p>Manage bills of materials, production work orders and quality checks.</p></div>
-      <div class="heading-actions"><button class="button button-secondary" (click)="exportCsv()">↧ <span>Export production</span></button><button class="button button-primary" (click)="woModal.set(true)">＋ <span>New work order</span></button></div>
+      <div><div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> PRODUCTION &amp; QC</div><h1>Manufacturing</h1><p>Manage bills of materials, production work orders and quality checks.</p></div>
+      <div class="heading-actions"><erp-export-menu label="Export production" (selected)="exportAs($event)" /><button class="button button-primary" (click)="woModal.set(true)">＋ <span>New work order</span></button></div>
     </div>
 
     <div class="filter-row">
@@ -126,6 +128,7 @@ type MfgTab = 'orders' | 'boms' | 'qc';
 })
 export class ManufacturingPageComponent {
   readonly mfg = inject(ManufacturingDataService);
+  readonly ctx = inject(WorkspaceContextService);
   period = 'This month';
   query = '';
   readonly activeTab = signal<MfgTab>('orders');
@@ -161,11 +164,14 @@ export class ManufacturingPageComponent {
     this.feedback.set('Manufacturing demo data restored.');
   }
 
-  exportCsv(): void {
-    downloadCsv(
-      'northstar-erp-work-orders.csv',
-      ['WO Number', 'Product', 'Quantity', 'Due Date', 'Status'],
-      this.mfg.workOrders().map(w => [w.woNumber, w.productName, String(w.quantity), w.dueDate, w.status])
-    );
+  exportAs(format: ExportFormat): void {
+    exportDataset(format, {
+      filenameBase: 'northstar-erp-work-orders',
+      title: 'Manufacturing — Work Orders',
+      brandName: this.ctx.activeBrand().name,
+      reportingDate: this.ctx.reportingIso(),
+      headers: ['WO Number', 'Product', 'Quantity', 'Due Date', 'Status'],
+      rows: this.mfg.workOrders().map(w => [w.woNumber, w.productName, String(w.quantity), w.dueDate, w.status])
+    });
   }
 }

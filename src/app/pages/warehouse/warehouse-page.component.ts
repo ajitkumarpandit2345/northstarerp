@@ -1,7 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { downloadCsv } from '../../services/erp-storage.utils';
+import { ExportMenuComponent } from '../../components/export-menu/export-menu.component';
+import { ExportFormat, exportDataset } from '../../services/erp-export.utils';
+import { WorkspaceContextService } from '../../services/workspace-context.service';
 import { WarehouseDataService } from '../../services/warehouse-data.service';
 
 type WhTab = 'tasks' | 'locations' | 'transfers';
@@ -9,11 +11,11 @@ type WhTab = 'tasks' | 'locations' | 'transfers';
 @Component({
   selector: 'erp-warehouse-page',
   standalone: true,
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, ExportMenuComponent],
   template: `
     <div class="page-heading">
-      <div><div class="eyebrow">SUNDAY, 20 DECEMBER 2026 <span class="eyebrow-line"></span> WAREHOUSE OPS</div><h1>Warehouse &amp; Bins</h1><p>Monitor warehouse capacity, pick &amp; pack tasks and inter-hub transfers.</p></div>
-      <div class="heading-actions"><button class="button button-secondary" (click)="exportCsv()">↧ <span>Export tasks</span></button><button class="button button-primary" (click)="transferModal.set(true)">＋ <span>New transfer</span></button></div>
+      <div><div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> WAREHOUSE OPS</div><h1>Warehouse &amp; Bins</h1><p>Monitor warehouse capacity, pick &amp; pack tasks and inter-hub transfers.</p></div>
+      <div class="heading-actions"><erp-export-menu label="Export tasks" (selected)="exportAs($event)" /><button class="button button-primary" (click)="transferModal.set(true)">＋ <span>New transfer</span></button></div>
     </div>
 
     <div class="filter-row">
@@ -136,6 +138,7 @@ type WhTab = 'tasks' | 'locations' | 'transfers';
 })
 export class WarehousePageComponent {
   readonly wh = inject(WarehouseDataService);
+  readonly ctx = inject(WorkspaceContextService);
   period = 'This month';
   query = '';
   readonly activeTab = signal<WhTab>('tasks');
@@ -166,11 +169,14 @@ export class WarehousePageComponent {
     this.feedback.set('Warehouse demo data restored.');
   }
 
-  exportCsv(): void {
-    downloadCsv(
-      'northstar-erp-warehouse-tasks.csv',
-      ['Task', 'Order Ref', 'Warehouse', 'Bin', 'Items', 'Status'],
-      this.wh.tasks().map(t => [t.taskNumber, t.orderRef, t.warehouse, t.bin, String(t.itemsCount), t.status])
-    );
+  exportAs(format: ExportFormat): void {
+    exportDataset(format, {
+      filenameBase: 'northstar-erp-warehouse-tasks',
+      title: 'Warehouse & Bins — Pick & Pack Tasks',
+      brandName: this.ctx.activeBrand().name,
+      reportingDate: this.ctx.reportingIso(),
+      headers: ['Task', 'Order Ref', 'Warehouse', 'Bin', 'Items', 'Status'],
+      rows: this.wh.tasks().map(t => [t.taskNumber, t.orderRef, t.warehouse, t.bin, String(t.itemsCount), t.status])
+    });
   }
 }

@@ -3,18 +3,20 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SavedReport } from '../../models/analytics.models';
 import { AnalyticsDataService } from '../../services/analytics-data.service';
-import { downloadCsv } from '../../services/erp-storage.utils';
+import { ExportMenuComponent } from '../../components/export-menu/export-menu.component';
+import { ExportFormat, exportDataset } from '../../services/erp-export.utils';
+import { WorkspaceContextService } from '../../services/workspace-context.service';
 
 type AnTab = 'reports' | 'kpis';
 
 @Component({
   selector: 'erp-analytics-page',
   standalone: true,
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, ExportMenuComponent],
   template: `
     <div class="page-heading">
-      <div><div class="eyebrow">SUNDAY, 20 DECEMBER 2026 <span class="eyebrow-line"></span> BUSINESS INTELLIGENCE</div><h1>Analytics &amp; Reports</h1><p>Executive reports, regional trends and cross-module KPIs.</p></div>
-      <div class="heading-actions"><button class="button button-secondary" (click)="exportCsv()">↧ <span>Export report</span></button><button class="button button-primary" (click)="modalOpen.set(true)">＋ <span>New report</span></button></div>
+      <div><div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> BUSINESS INTELLIGENCE</div><h1>Analytics &amp; Reports</h1><p>Executive reports, regional trends and cross-module KPIs.</p></div>
+      <div class="heading-actions"><erp-export-menu label="Export report" (selected)="exportAs($event)" /><button class="button button-primary" (click)="modalOpen.set(true)">＋ <span>New report</span></button></div>
     </div>
 
     <div class="filter-row">
@@ -120,6 +122,7 @@ type AnTab = 'reports' | 'kpis';
 })
 export class AnalyticsPageComponent {
   readonly an = inject(AnalyticsDataService);
+  readonly ctx = inject(WorkspaceContextService);
   period = 'This month';
   query = '';
   readonly activeTab = signal<AnTab>('reports');
@@ -150,11 +153,14 @@ export class AnalyticsPageComponent {
     this.feedback.set('Analytics demo data restored.');
   }
 
-  exportCsv(): void {
-    downloadCsv(
-      'northstar-erp-analytics-reports.csv',
-      ['Report', 'Module', 'Frequency', 'Last Run', 'Status'],
-      this.an.reports().map(r => [r.name, r.module, r.frequency, r.lastRun, r.status])
-    );
+  exportAs(format: ExportFormat): void {
+    exportDataset(format, {
+      filenameBase: 'northstar-erp-analytics-reports',
+      title: 'Analytics & Management Reports',
+      brandName: this.ctx.activeBrand().name,
+      reportingDate: this.ctx.reportingIso(),
+      headers: ['Report', 'Module', 'Frequency', 'Last Run', 'Status'],
+      rows: this.an.reports().map(r => [r.name, r.module, r.frequency, r.lastRun, r.status])
+    });
   }
 }

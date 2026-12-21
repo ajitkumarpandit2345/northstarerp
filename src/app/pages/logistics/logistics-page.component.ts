@@ -1,7 +1,9 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { downloadCsv } from '../../services/erp-storage.utils';
+import { ExportMenuComponent } from '../../components/export-menu/export-menu.component';
+import { ExportFormat, exportDataset } from '../../services/erp-export.utils';
+import { WorkspaceContextService } from '../../services/workspace-context.service';
 import { LogisticsDataService } from '../../services/logistics-data.service';
 
 type LogTab = 'shipments' | 'routes';
@@ -9,11 +11,11 @@ type LogTab = 'shipments' | 'routes';
 @Component({
   selector: 'erp-logistics-page',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, FormsModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, ExportMenuComponent],
   template: `
     <div class="page-heading">
-      <div><div class="eyebrow">SUNDAY, 20 DECEMBER 2026 <span class="eyebrow-line"></span> DISPATCH &amp; FLEET</div><h1>Logistics &amp; Shipments</h1><p>Track dispatches, carrier routes, ETAs and delivery exceptions.</p></div>
-      <div class="heading-actions"><button class="button button-secondary" (click)="exportCsv()">↧ <span>Export shipments</span></button><button class="button button-primary" (click)="modalOpen.set(true)">＋ <span>New dispatch</span></button></div>
+      <div><div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> DISPATCH &amp; FLEET</div><h1>Logistics &amp; Shipments</h1><p>Track dispatches, carrier routes, ETAs and delivery exceptions.</p></div>
+      <div class="heading-actions"><erp-export-menu label="Export shipments" (selected)="exportAs($event)" /><button class="button button-primary" (click)="modalOpen.set(true)">＋ <span>New dispatch</span></button></div>
     </div>
 
     <div class="filter-row">
@@ -120,6 +122,7 @@ type LogTab = 'shipments' | 'routes';
 })
 export class LogisticsPageComponent {
   readonly log = inject(LogisticsDataService);
+  readonly ctx = inject(WorkspaceContextService);
   period = 'This month';
   query = '';
   readonly activeTab = signal<LogTab>('shipments');
@@ -149,11 +152,14 @@ export class LogisticsPageComponent {
     this.feedback.set('Logistics demo data restored.');
   }
 
-  exportCsv(): void {
-    downloadCsv(
-      'northstar-erp-shipments.csv',
-      ['Tracking', 'Order', 'Customer', 'Route', 'Carrier', 'Freight', 'ETA', 'Status'],
-      this.log.shipments().map(s => [s.trackingNumber, s.orderRef, s.customer, s.route, s.carrier, String(s.freightCost), s.eta, s.status])
-    );
+  exportAs(format: ExportFormat): void {
+    exportDataset(format, {
+      filenameBase: 'northstar-erp-shipments',
+      title: 'Logistics & Shipments Report',
+      brandName: this.ctx.activeBrand().name,
+      reportingDate: this.ctx.reportingIso(),
+      headers: ['Tracking', 'Order', 'Customer', 'Route', 'Carrier', 'Freight', 'ETA', 'Status'],
+      rows: this.log.shipments().map(s => [s.trackingNumber, s.orderRef, s.customer, s.route, s.carrier, String(s.freightCost), s.eta, s.status])
+    });
   }
 }

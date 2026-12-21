@@ -2,7 +2,9 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Department } from '../../models/hr.models';
-import { downloadCsv } from '../../services/erp-storage.utils';
+import { ExportMenuComponent } from '../../components/export-menu/export-menu.component';
+import { ExportFormat, exportDataset } from '../../services/erp-export.utils';
+import { WorkspaceContextService } from '../../services/workspace-context.service';
 import { HrDataService } from '../../services/hr-data.service';
 
 type HrTab = 'employees' | 'leaves' | 'payroll';
@@ -10,11 +12,11 @@ type HrTab = 'employees' | 'leaves' | 'payroll';
 @Component({
   selector: 'erp-hr-payroll-page',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, FormsModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, ExportMenuComponent],
   template: `
     <div class="page-heading">
-      <div><div class="eyebrow">SUNDAY, 20 DECEMBER 2026 <span class="eyebrow-line"></span> PEOPLE &amp; PAYROLL</div><h1>HR &amp; Payroll</h1><p>Manage employee directory, leave approvals and monthly payroll runs.</p></div>
-      <div class="heading-actions"><button class="button button-secondary" (click)="exportCsv()">↧ <span>Export payroll</span></button><button class="button button-primary" (click)="empModal.set(true)">＋ <span>Add employee</span></button></div>
+      <div><div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> PEOPLE &amp; PAYROLL</div><h1>HR &amp; Payroll</h1><p>Manage employee directory, leave approvals and monthly payroll runs.</p></div>
+      <div class="heading-actions"><erp-export-menu label="Export payroll" (selected)="exportAs($event)" /><button class="button button-primary" (click)="empModal.set(true)">＋ <span>Add employee</span></button></div>
     </div>
 
     <div class="filter-row">
@@ -123,6 +125,7 @@ type HrTab = 'employees' | 'leaves' | 'payroll';
 })
 export class HrPayrollPageComponent {
   readonly hr = inject(HrDataService);
+  readonly ctx = inject(WorkspaceContextService);
   period = 'This month';
   query = '';
   readonly activeTab = signal<HrTab>('employees');
@@ -160,11 +163,14 @@ export class HrPayrollPageComponent {
     this.feedback.set('HR & Payroll demo data restored.');
   }
 
-  exportCsv(): void {
-    downloadCsv(
-      'northstar-erp-payroll.csv',
-      ['Code', 'Name', 'Role', 'Department', 'Monthly Net', 'Status'],
-      this.hr.employees().map(e => [e.empCode, e.name, e.role, e.department, String(e.monthlyNet), e.status])
-    );
+  exportAs(format: ExportFormat): void {
+    exportDataset(format, {
+      filenameBase: 'northstar-erp-payroll',
+      title: 'HR & Payroll — Employee Roster',
+      brandName: this.ctx.activeBrand().name,
+      reportingDate: this.ctx.reportingIso(),
+      headers: ['Code', 'Name', 'Role', 'Department', 'Monthly Net', 'Status'],
+      rows: this.hr.employees().map(e => [e.empCode, e.name, e.role, e.department, String(e.monthlyNet), e.status])
+    });
   }
 }

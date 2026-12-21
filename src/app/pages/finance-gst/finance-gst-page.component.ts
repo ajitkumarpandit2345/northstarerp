@@ -1,7 +1,9 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { downloadCsv } from '../../services/erp-storage.utils';
+import { ExportMenuComponent } from '../../components/export-menu/export-menu.component';
+import { ExportFormat, exportDataset } from '../../services/erp-export.utils';
+import { WorkspaceContextService } from '../../services/workspace-context.service';
 import { FinanceDataService } from '../../services/finance-data.service';
 
 type FinTab = 'journals' | 'accounts' | 'gst';
@@ -9,11 +11,11 @@ type FinTab = 'journals' | 'accounts' | 'gst';
 @Component({
   selector: 'erp-finance-gst-page',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, FormsModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, ExportMenuComponent],
   template: `
     <div class="page-heading">
-      <div><div class="eyebrow">SUNDAY, 20 DECEMBER 2026 <span class="eyebrow-line"></span> FINANCE &amp; TAX</div><h1>Finance &amp; GST</h1><p>Manage chart of accounts, journal vouchers, receivables, payables and GST filings.</p></div>
-      <div class="heading-actions"><button class="button button-secondary" (click)="exportCsv()">↧ <span>Export ledger</span></button><button class="button button-primary" (click)="jvModal.set(true)">＋ <span>New journal</span></button></div>
+      <div><div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> FINANCE &amp; TAX</div><h1>Finance &amp; GST</h1><p>Manage chart of accounts, journal vouchers, receivables, payables and GST filings.</p></div>
+      <div class="heading-actions"><erp-export-menu label="Export ledger" (selected)="exportAs($event)" /><button class="button button-primary" (click)="jvModal.set(true)">＋ <span>New journal</span></button></div>
     </div>
 
     <div class="filter-row">
@@ -139,6 +141,7 @@ type FinTab = 'journals' | 'accounts' | 'gst';
 })
 export class FinanceGstPageComponent {
   readonly fin = inject(FinanceDataService);
+  readonly ctx = inject(WorkspaceContextService);
   period = 'This month';
   query = '';
   readonly activeTab = signal<FinTab>('journals');
@@ -175,11 +178,14 @@ export class FinanceGstPageComponent {
     this.feedback.set('Finance demo data restored.');
   }
 
-  exportCsv(): void {
-    downloadCsv(
-      'northstar-erp-journals.csv',
-      ['Voucher', 'Date', 'Particulars', 'Debit', 'Credit', 'Amount', 'Status'],
-      this.fin.journals().map(j => [j.voucherNumber, j.date, j.particulars, j.debitAccount, j.creditAccount, String(j.amount), j.status])
-    );
+  exportAs(format: ExportFormat): void {
+    exportDataset(format, {
+      filenameBase: 'northstar-erp-journals',
+      title: 'Finance & GST — Journal Vouchers',
+      brandName: this.ctx.activeBrand().name,
+      reportingDate: this.ctx.reportingIso(),
+      headers: ['Voucher', 'Date', 'Particulars', 'Debit', 'Credit', 'Amount', 'Status'],
+      rows: this.fin.journals().map(j => [j.voucherNumber, j.date, j.particulars, j.debitAccount, j.creditAccount, String(j.amount), j.status])
+    });
   }
 }

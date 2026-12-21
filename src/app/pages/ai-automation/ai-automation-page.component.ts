@@ -2,18 +2,20 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AutomationRule } from '../../models/ai-automation.models';
 import { AiAutomationDataService } from '../../services/ai-automation-data.service';
-import { downloadCsv } from '../../services/erp-storage.utils';
+import { ExportMenuComponent } from '../../components/export-menu/export-menu.component';
+import { ExportFormat, exportDataset } from '../../services/erp-export.utils';
+import { WorkspaceContextService } from '../../services/workspace-context.service';
 
 type AiTab = 'rules' | 'suggestions';
 
 @Component({
   selector: 'erp-ai-automation-page',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, ExportMenuComponent],
   template: `
     <div class="page-heading">
-      <div><div class="eyebrow">SUNDAY, 20 DECEMBER 2026 <span class="eyebrow-line"></span> INTELLIGENT WORKFLOWS</div><h1>AI Automation</h1><p>Configure automated ERP rules, demand forecasts and AI-assisted suggestions.</p></div>
-      <div class="heading-actions"><button class="button button-secondary" (click)="exportCsv()">↧ <span>Export rules</span></button><button class="button button-primary" (click)="modalOpen.set(true)">＋ <span>New rule</span></button></div>
+      <div><div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> INTELLIGENT WORKFLOWS</div><h1>AI Automation</h1><p>Configure automated ERP rules, demand forecasts and AI-assisted suggestions.</p></div>
+      <div class="heading-actions"><erp-export-menu label="Export rules" (selected)="exportAs($event)" /><button class="button button-primary" (click)="modalOpen.set(true)">＋ <span>New rule</span></button></div>
     </div>
 
     <div class="filter-row">
@@ -123,6 +125,7 @@ type AiTab = 'rules' | 'suggestions';
 })
 export class AiAutomationPageComponent {
   readonly ai = inject(AiAutomationDataService);
+  readonly ctx = inject(WorkspaceContextService);
   period = 'This month';
   query = '';
   readonly activeTab = signal<AiTab>('rules');
@@ -159,11 +162,14 @@ export class AiAutomationPageComponent {
     this.feedback.set('AI Automation demo data restored.');
   }
 
-  exportCsv(): void {
-    downloadCsv(
-      'northstar-erp-automation-rules.csv',
-      ['Rule', 'Module', 'Trigger', 'Runs', 'Status'],
-      this.ai.rules().map(r => [r.name, r.module, r.trigger, String(r.runsCount), r.status])
-    );
+  exportAs(format: ExportFormat): void {
+    exportDataset(format, {
+      filenameBase: 'northstar-erp-automation-rules',
+      title: 'AI Automation — Workflow Rules',
+      brandName: this.ctx.activeBrand().name,
+      reportingDate: this.ctx.reportingIso(),
+      headers: ['Rule', 'Module', 'Trigger', 'Runs', 'Status'],
+      rows: this.ai.rules().map(r => [r.name, r.module, r.trigger, String(r.runsCount), r.status])
+    });
   }
 }

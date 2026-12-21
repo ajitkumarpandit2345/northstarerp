@@ -2,7 +2,9 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PurchaseOrder, PurchaseOrderStatus } from '../../models/purchase.models';
-import { downloadCsv } from '../../services/erp-storage.utils';
+import { ExportMenuComponent } from '../../components/export-menu/export-menu.component';
+import { ExportFormat, exportDataset } from '../../services/erp-export.utils';
+import { WorkspaceContextService } from '../../services/workspace-context.service';
 import { PurchaseDataService } from '../../services/purchase-data.service';
 
 type PurchaseTab = 'orders' | 'requisitions' | 'suppliers' | 'receipts';
@@ -10,16 +12,16 @@ type PurchaseTab = 'orders' | 'requisitions' | 'suppliers' | 'receipts';
 @Component({
   selector: 'erp-purchase-page',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, FormsModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, ExportMenuComponent],
   template: `
     <div class="page-heading">
       <div>
-        <div class="eyebrow">SUNDAY, 20 DECEMBER 2026 <span class="eyebrow-line"></span> PROCUREMENT</div>
+        <div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> PROCUREMENT</div>
         <h1>Purchase &amp; Suppliers</h1>
         <p>Manage supplier relationships, purchase requisitions, POs and goods receipts.</p>
       </div>
       <div class="heading-actions">
-        <button class="button button-secondary" (click)="exportCsv()">↧ <span>Export POs</span></button>
+        <erp-export-menu label="Export POs" (selected)="exportAs($event)" />
         <button class="button button-primary" (click)="poModalOpen.set(true)">＋ <span>New PO</span></button>
       </div>
     </div>
@@ -165,6 +167,7 @@ type PurchaseTab = 'orders' | 'requisitions' | 'suppliers' | 'receipts';
 })
 export class PurchasePageComponent {
   readonly purchase = inject(PurchaseDataService);
+  readonly ctx = inject(WorkspaceContextService);
   period = 'This month';
   query = '';
   readonly activeTab = signal<PurchaseTab>('orders');
@@ -217,11 +220,14 @@ export class PurchasePageComponent {
     this.feedback.set('Purchase demo data restored.');
   }
 
-  exportCsv(): void {
-    downloadCsv(
-      'northstar-erp-purchase-orders.csv',
-      ['PO Number', 'Supplier', 'Date', 'Expected', 'Items', 'Amount', 'Status'],
-      this.purchase.orders().map(o => [o.poNumber, o.supplier, o.date, o.expectedDate, String(o.itemsCount), String(o.amount), o.status])
-    );
+  exportAs(format: ExportFormat): void {
+    exportDataset(format, {
+      filenameBase: 'northstar-erp-purchase-orders',
+      title: 'Purchase & Suppliers — PO Report',
+      brandName: this.ctx.activeBrand().name,
+      reportingDate: this.ctx.reportingIso(),
+      headers: ['PO Number', 'Supplier', 'Date', 'Expected', 'Items', 'Amount', 'Status'],
+      rows: this.purchase.orders().map(o => [o.poNumber, o.supplier, o.date, o.expectedDate, String(o.itemsCount), String(o.amount), o.status])
+    });
   }
 }

@@ -1,18 +1,21 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ExportMenuComponent } from '../../components/export-menu/export-menu.component';
 import { CompanyProfile } from '../../models/settings.models';
+import { ExportFormat, exportDataset } from '../../services/erp-export.utils';
 import { SettingsDataService } from '../../services/settings-data.service';
+import { WorkspaceContextService } from '../../services/workspace-context.service';
 
 type SetTab = 'series' | 'notifications';
 
 @Component({
   selector: 'erp-settings-page',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, ExportMenuComponent],
   template: `
     <div class="page-heading">
-      <div><div class="eyebrow">SUNDAY, 20 DECEMBER 2026 <span class="eyebrow-line"></span> CONFIGURATION</div><h1>Settings</h1><p>Manage company profile, GST defaults, document series and workspace alerts.</p></div>
-      <div class="heading-actions"><button class="button button-secondary" (click)="exportJson()">↧ <span>Export config</span></button><button class="button button-primary" (click)="saveProfile()">✓ <span>Save changes</span></button></div>
+      <div><div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> CONFIGURATION</div><h1>Settings</h1><p>Manage company profile, GST defaults, document series and workspace alerts.</p></div>
+      <div class="heading-actions"><erp-export-menu label="Export config" (selected)="exportAs($event)" /><button class="button button-primary" (click)="saveProfile()">✓ <span>Save changes</span></button></div>
     </div>
 
     <div class="filter-row">
@@ -95,6 +98,7 @@ type SetTab = 'series' | 'notifications';
 })
 export class SettingsPageComponent {
   readonly cfg = inject(SettingsDataService);
+  readonly ctx = inject(WorkspaceContextService);
   readonly String = String;
   env = 'Prototype workspace';
   readonly activeTab = signal<SetTab>('series');
@@ -112,14 +116,14 @@ export class SettingsPageComponent {
     this.feedback.set('Settings restored to defaults.');
   }
 
-  exportJson(): void {
-    const data = JSON.stringify({ profile: this.cfg.profile(), series: this.cfg.series(), notifications: this.cfg.notifications() }, null, 2);
-    const blob = new Blob([data], { type: 'application/json;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'northstar-erp-settings.json';
-    link.click();
-    URL.revokeObjectURL(url);
+  exportAs(format: ExportFormat): void {
+    exportDataset(format, {
+      filenameBase: 'northstar-erp-settings',
+      title: 'Workspace Configuration & Number Series',
+      brandName: this.ctx.activeBrand().name,
+      reportingDate: this.ctx.reportingIso(),
+      headers: ['Document', 'Prefix', 'Next Number', 'Sample'],
+      rows: this.cfg.series().map(s => [s.document, s.prefix, String(s.nextNumber), `${s.prefix}${String(s.nextNumber).padStart(4, '0')}`])
+    });
   }
 }

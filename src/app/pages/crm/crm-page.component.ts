@@ -1,6 +1,9 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ExportMenuComponent } from '../../components/export-menu/export-menu.component';
+import { ExportFormat, exportDataset } from '../../services/erp-export.utils';
+import { WorkspaceContextService } from '../../services/workspace-context.service';
 import {
   AccountStatus,
   AccountTier,
@@ -20,17 +23,17 @@ type ActiveModal = 'lead' | 'deal' | 'account' | 'activity' | null;
 @Component({
   selector: 'erp-crm-page',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, FormsModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, ExportMenuComponent],
   styleUrl: './crm-page.component.css',
   template: `
     <div class="page-heading">
       <div>
-        <div class="eyebrow">SUNDAY, 20 DECEMBER 2026 <span class="eyebrow-line"></span> CUSTOMER RELATIONS</div>
+        <div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> CUSTOMER RELATIONS</div>
         <h1>CRM &amp; Pipeline</h1>
         <p>Track B2B leads, deal pipeline, customer accounts and sales follow-ups.</p>
       </div>
       <div class="heading-actions">
-        <button class="button button-secondary" (click)="exportCsv()">↧ <span>Export CRM</span></button>
+        <erp-export-menu label="Export CRM" (selected)="exportAs($event)" />
         <button class="button button-primary" (click)="openModal('lead')">＋ <span>New lead</span></button>
       </div>
     </div>
@@ -661,6 +664,7 @@ type ActiveModal = 'lead' | 'deal' | 'account' | 'activity' | null;
 })
 export class CrmPageComponent {
   readonly crm = inject(CrmDataService);
+  readonly ctx = inject(WorkspaceContextService);
 
   readonly dealStages: DealStage[] = ['Discovery', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost'];
   readonly leadStages: LeadStage[] = ['New', 'Contacted', 'Qualified', 'Converted', 'Disqualified'];
@@ -916,10 +920,14 @@ export class CrmPageComponent {
     this.feedback.set('CRM demo data restored to defaults.');
   }
 
-  exportCsv(): void {
-    const rows = [
-      ['Title', 'Account', 'Stage', 'Value', 'Probability', 'Close Date', 'Owner'],
-      ...this.crm.deals().map(d => [
+  exportAs(format: ExportFormat): void {
+    exportDataset(format, {
+      filenameBase: 'northstar-erp-crm-deals',
+      title: 'CRM & Pipeline — Deals Report',
+      brandName: this.ctx.activeBrand().name,
+      reportingDate: this.ctx.reportingIso(),
+      headers: ['Title', 'Account', 'Stage', 'Value', 'Probability', 'Close Date', 'Owner'],
+      rows: this.crm.deals().map(d => [
         d.title,
         d.accountName,
         d.stage,
@@ -928,14 +936,6 @@ export class CrmPageComponent {
         d.expectedCloseDate,
         d.owner
       ])
-    ];
-    const csv = rows.map(row => row.map(v => `"${v.replaceAll('"', '""')}"`).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'northstar-erp-crm-deals.csv';
-    link.click();
-    URL.revokeObjectURL(url);
+    });
   }
 }

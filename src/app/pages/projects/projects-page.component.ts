@@ -1,7 +1,9 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { downloadCsv } from '../../services/erp-storage.utils';
+import { ExportMenuComponent } from '../../components/export-menu/export-menu.component';
+import { ExportFormat, exportDataset } from '../../services/erp-export.utils';
+import { WorkspaceContextService } from '../../services/workspace-context.service';
 import { ProjectsDataService } from '../../services/projects-data.service';
 
 type PrjTab = 'projects' | 'tasks';
@@ -9,11 +11,11 @@ type PrjTab = 'projects' | 'tasks';
 @Component({
   selector: 'erp-projects-page',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, FormsModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, ExportMenuComponent],
   template: `
     <div class="page-heading">
-      <div><div class="eyebrow">SUNDAY, 20 DECEMBER 2026 <span class="eyebrow-line"></span> DELIVERY &amp; BUDGETS</div><h1>Projects &amp; Tasks</h1><p>Track project milestones, budgets, resource allocation and deliverables.</p></div>
-      <div class="heading-actions"><button class="button button-secondary" (click)="exportCsv()">↧ <span>Export projects</span></button><button class="button button-primary" (click)="modalOpen.set(true)">＋ <span>New project</span></button></div>
+      <div><div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> DELIVERY &amp; BUDGETS</div><h1>Projects &amp; Tasks</h1><p>Track project milestones, budgets, resource allocation and deliverables.</p></div>
+      <div class="heading-actions"><erp-export-menu label="Export projects" (selected)="exportAs($event)" /><button class="button button-primary" (click)="modalOpen.set(true)">＋ <span>New project</span></button></div>
     </div>
 
     <div class="filter-row">
@@ -123,6 +125,7 @@ type PrjTab = 'projects' | 'tasks';
 })
 export class ProjectsPageComponent {
   readonly prj = inject(ProjectsDataService);
+  readonly ctx = inject(WorkspaceContextService);
   period = 'This month';
   query = '';
   readonly activeTab = signal<PrjTab>('projects');
@@ -153,11 +156,14 @@ export class ProjectsPageComponent {
     this.feedback.set('Projects demo data restored.');
   }
 
-  exportCsv(): void {
-    downloadCsv(
-      'northstar-erp-projects.csv',
-      ['Code', 'Name', 'Owner', 'Budget', 'Spent', 'Progress %', 'Status'],
-      this.prj.projects().map(p => [p.code, p.name, p.owner, String(p.budget), String(p.spent), String(p.progressPct), p.status])
-    );
+  exportAs(format: ExportFormat): void {
+    exportDataset(format, {
+      filenameBase: 'northstar-erp-projects',
+      title: 'Projects & Tasks Portfolio',
+      brandName: this.ctx.activeBrand().name,
+      reportingDate: this.ctx.reportingIso(),
+      headers: ['Code', 'Name', 'Owner', 'Budget', 'Spent', 'Progress %', 'Status'],
+      rows: this.prj.projects().map(p => [p.code, p.name, p.owner, String(p.budget), String(p.spent), String(p.progressPct), p.status])
+    });
   }
 }

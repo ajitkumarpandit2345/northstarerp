@@ -2,7 +2,9 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { InventoryItem } from '../../models/inventory.models';
-import { downloadCsv } from '../../services/erp-storage.utils';
+import { ExportMenuComponent } from '../../components/export-menu/export-menu.component';
+import { ExportFormat, exportDataset } from '../../services/erp-export.utils';
+import { WorkspaceContextService } from '../../services/workspace-context.service';
 import { InventoryDataService } from '../../services/inventory-data.service';
 
 type InvTab = 'catalogue' | 'ledger' | 'replenishment';
@@ -10,11 +12,11 @@ type InvTab = 'catalogue' | 'ledger' | 'replenishment';
 @Component({
   selector: 'erp-inventory-page',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, FormsModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, ExportMenuComponent],
   template: `
     <div class="page-heading">
-      <div><div class="eyebrow">SUNDAY, 20 DECEMBER 2026 <span class="eyebrow-line"></span> STOCK &amp; CATALOGUE</div><h1>Inventory &amp; Stock</h1><p>Manage product SKUs, stock ledger movements and reorder replenishment.</p></div>
-      <div class="heading-actions"><button class="button button-secondary" (click)="exportCsv()">↧ <span>Export stock</span></button><button class="button button-primary" (click)="skuModal.set(true)">＋ <span>Add SKU</span></button></div>
+      <div><div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> STOCK &amp; CATALOGUE</div><h1>Inventory &amp; Stock</h1><p>Manage product SKUs, stock ledger movements and reorder replenishment.</p></div>
+      <div class="heading-actions"><erp-export-menu label="Export stock" (selected)="exportAs($event)" /><button class="button button-primary" (click)="skuModal.set(true)">＋ <span>Add SKU</span></button></div>
     </div>
 
     <div class="filter-row">
@@ -130,6 +132,7 @@ type InvTab = 'catalogue' | 'ledger' | 'replenishment';
 })
 export class InventoryPageComponent {
   readonly inv = inject(InventoryDataService);
+  readonly ctx = inject(WorkspaceContextService);
   period = 'This month';
   query = '';
   readonly activeTab = signal<InvTab>('catalogue');
@@ -161,11 +164,14 @@ export class InventoryPageComponent {
     this.feedback.set('Inventory demo data restored.');
   }
 
-  exportCsv(): void {
-    downloadCsv(
-      'northstar-erp-inventory.csv',
-      ['SKU', 'Name', 'Category', 'On Hand', 'Reorder Level', 'Unit Cost'],
-      this.inv.items().map(i => [i.sku, i.name, i.category, String(i.onHand), String(i.reorderLevel), String(i.unitCost)])
-    );
+  exportAs(format: ExportFormat): void {
+    exportDataset(format, {
+      filenameBase: 'northstar-erp-inventory',
+      title: 'Inventory & Stock Report',
+      brandName: this.ctx.activeBrand().name,
+      reportingDate: this.ctx.reportingIso(),
+      headers: ['SKU', 'Name', 'Category', 'On Hand', 'Reorder Level', 'Unit Cost'],
+      rows: this.inv.items().map(i => [i.sku, i.name, i.category, String(i.onHand), String(i.reorderLevel), String(i.unitCost)])
+    });
   }
 }

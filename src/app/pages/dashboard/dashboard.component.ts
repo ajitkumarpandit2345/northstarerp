@@ -1,19 +1,22 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ExportMenuComponent } from '../../components/export-menu/export-menu.component';
 import { ErpDataService } from '../../services/erp-data.service';
+import { ExportFormat, exportDataset } from '../../services/erp-export.utils';
+import { WorkspaceContextService } from '../../services/workspace-context.service';
 import { Transaction } from '../../models/erp.models';
 
 @Component({
   selector: 'erp-dashboard',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, FormsModule],
+  imports: [CurrencyPipe, DatePipe, FormsModule, ExportMenuComponent],
   template: `
     <div class="page-heading">
-      <div><div class="eyebrow">SUNDAY, 20 DECEMBER 2026 <span class="eyebrow-line"></span> BUSINESS OVERVIEW</div>
+      <div><div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> BUSINESS OVERVIEW</div>
         <h1>Good morning, Ajit <span class="wave">✳</span></h1>
         <p>Here’s what’s happening across your business today.</p></div>
-      <div class="heading-actions"><button class="button button-secondary" (click)="exportCsv()">↧ <span>Export report</span></button><button class="button button-primary" (click)="openCreate()">＋ <span>New transaction</span></button></div>
+      <div class="heading-actions"><erp-export-menu label="Export report" (selected)="exportAs($event)" /><button class="button button-primary" (click)="openCreate()">＋ <span>New transaction</span></button></div>
     </div>
 
     <div class="filter-row"><div class="period-select"><span>◷</span><select aria-label="Reporting period" [(ngModel)]="period"><option>This month</option><option>This quarter</option><option>This year</option></select></div><span class="updated-label"><i class="status-dot"></i> Updated just now</span></div>
@@ -99,6 +102,7 @@ import { Transaction } from '../../models/erp.models';
 })
 export class DashboardComponent {
   readonly data = inject(ErpDataService);
+  readonly ctx = inject(WorkspaceContextService);
   period = 'This month';
   query = '';
   statusFilter = 'All';
@@ -126,12 +130,14 @@ export class DashboardComponent {
     this.data.updateStatus(tx.id, states[(states.indexOf(tx.status) + 1) % states.length]);
   }
   statusClass(status: Transaction['status']): string { return `status status-${status.toLowerCase()}`; }
-  exportCsv(): void {
-    const rows = [['Reference','Customer','Date','Amount','Status','Type'], ...this.data.transactions().map(t => [t.reference,t.customer,t.date,String(t.amount),t.status,t.type])];
-    const csv = rows.map(row => row.map(v => `"${v.replaceAll('"','""')}"`).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a'); link.href = url; link.download = 'northstar-erp-transactions.csv'; link.click();
-    URL.revokeObjectURL(url);
+  exportAs(format: ExportFormat): void {
+    exportDataset(format, {
+      filenameBase: 'northstar-erp-transactions',
+      title: 'Dashboard — Recent Transactions',
+      brandName: this.ctx.activeBrand().name,
+      reportingDate: this.ctx.reportingIso(),
+      headers: ['Reference', 'Customer', 'Date', 'Amount', 'Status', 'Type'],
+      rows: this.data.transactions().map(t => [t.reference, t.customer, t.date, String(t.amount), t.status, t.type])
+    });
   }
 }

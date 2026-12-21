@@ -2,7 +2,9 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { UserRoleName } from '../../models/users.models';
-import { downloadCsv } from '../../services/erp-storage.utils';
+import { ExportMenuComponent } from '../../components/export-menu/export-menu.component';
+import { ExportFormat, exportDataset } from '../../services/erp-export.utils';
+import { WorkspaceContextService } from '../../services/workspace-context.service';
 import { UsersDataService } from '../../services/users-data.service';
 
 type UsersTab = 'users' | 'roles';
@@ -10,11 +12,11 @@ type UsersTab = 'users' | 'roles';
 @Component({
   selector: 'erp-users-page',
   standalone: true,
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, ExportMenuComponent],
   template: `
     <div class="page-heading">
-      <div><div class="eyebrow">SUNDAY, 20 DECEMBER 2026 <span class="eyebrow-line"></span> ACCESS CONTROL</div><h1>Users &amp; Roles</h1><p>Manage team members, RBAC role assignments and security policies.</p></div>
-      <div class="heading-actions"><button class="button button-secondary" (click)="exportCsv()">↧ <span>Export users</span></button><button class="button button-primary" (click)="modalOpen.set(true)">＋ <span>Invite user</span></button></div>
+      <div><div class="eyebrow">{{ ctx.eyebrowDate() }} <span class="eyebrow-line"></span> ACCESS CONTROL</div><h1>Users &amp; Roles</h1><p>Manage team members, RBAC role assignments and security policies.</p></div>
+      <div class="heading-actions"><erp-export-menu label="Export users" (selected)="exportAs($event)" /><button class="button button-primary" (click)="modalOpen.set(true)">＋ <span>Invite user</span></button></div>
     </div>
 
     <div class="filter-row">
@@ -118,6 +120,7 @@ type UsersTab = 'users' | 'roles';
 })
 export class UsersPageComponent {
   readonly usr = inject(UsersDataService);
+  readonly ctx = inject(WorkspaceContextService);
   period = 'This month';
   query = '';
   readonly activeTab = signal<UsersTab>('users');
@@ -149,11 +152,14 @@ export class UsersPageComponent {
     this.feedback.set('Users & Roles demo data restored.');
   }
 
-  exportCsv(): void {
-    downloadCsv(
-      'northstar-erp-users.csv',
-      ['Name', 'Email', 'Role', '2FA', 'Last Active', 'Status'],
-      this.usr.users().map(u => [u.name, u.email, u.role, u.twoFactorEnabled ? 'Yes' : 'No', u.lastActive, u.status])
-    );
+  exportAs(format: ExportFormat): void {
+    exportDataset(format, {
+      filenameBase: 'northstar-erp-users',
+      title: 'Users & Roles — Access Directory',
+      brandName: this.ctx.activeBrand().name,
+      reportingDate: this.ctx.reportingIso(),
+      headers: ['Name', 'Email', 'Role', '2FA', 'Last Active', 'Status'],
+      rows: this.usr.users().map(u => [u.name, u.email, u.role, u.twoFactorEnabled ? 'Yes' : 'No', u.lastActive, u.status])
+    });
   }
 }
