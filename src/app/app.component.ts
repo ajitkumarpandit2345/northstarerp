@@ -1,5 +1,7 @@
-import { Component, computed, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { ERP_MODULES } from './data/mock-data';
 
 @Component({
@@ -12,7 +14,7 @@ import { ERP_MODULES } from './data/mock-data';
         <div class="brand">
           <div class="brand-mark">N</div>
           @if (!collapsed()) {
-            <div class="brand-copy"><strong>northstar</strong><span>ENTERPRISE ERP</span></div>
+            <div class="brand-copy"><strong>Northstar</strong><span>ENTERPRISE ERP</span></div>
           }
           <button class="icon-button collapse-button" (click)="collapsed.set(!collapsed())" aria-label="Toggle sidebar">☰</button>
         </div>
@@ -52,7 +54,7 @@ import { ERP_MODULES } from './data/mock-data';
 
       <main class="main-area">
         <header class="topbar">
-          <div class="mobile-brand"><div class="brand-mark">N</div><strong>northstar</strong></div>
+          <div class="mobile-brand"><div class="brand-mark">N</div><strong>Northstar</strong></div>
           <div class="breadcrumbs"><span>Workspace</span><span class="crumb-sep">/</span><strong>{{ currentTitle() }}</strong></div>
           <div class="top-actions">
             <div class="global-search"><span>⌕</span><input placeholder="Search anything..." aria-label="Search anything" (input)="searchTerm.set($any($event.target).value)"><kbd>⌘ K</kbd></div>
@@ -80,10 +82,18 @@ export class AppComponent {
   readonly showHelp = signal(false);
   readonly showDate = signal(false);
   readonly searchTerm = signal('');
+  private readonly router = inject(Router);
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(event => event.urlAfterRedirects)
+    ),
+    { initialValue: this.router.url }
+  );
   readonly currentTitle = computed(() => {
-    const path = this.router.url.split('/')[1] || 'dashboard';
+    const cleanPath = this.currentUrl().split('?')[0].split('#')[0];
+    const path = cleanPath.split('/')[1] || 'dashboard';
     return ERP_MODULES.find(m => m.id === path)?.label ?? 'Dashboard';
   });
-  constructor(private router: Router) {}
   goTo(path: string): void { this.router.navigate(['/', path]); }
 }
